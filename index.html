@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=0">
+    <title>EVO: NEXUS | Capsule OS</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="src/styles/layers.css">
+    <link rel="stylesheet" href="src/styles/cyber-crunch.css">
+</head>
+<body class="cyber-crunch">
+    <div id="capsule-root">
+        <!-- Layer 0: Background -->
+        <div class="layer l0-background">
+            <div class="grid-overlay"></div>
+        </div>
+
+        <!-- Layer 1: Object (Agent) - Now integrated into HUD grid for stability -->
+        <div class="layer l1-object"></div>
+
+        <!-- Layer 2: Decoration -->
+        <div class="layer l2-deco">
+            <div class="particle-field"></div>
+        </div>
+
+        <!-- Layer 3: UI (HUD & Terminal) -->
+        <div class="layer l3-ui">
+            <header class="hud-header">
+                <div class="logo">EVO: NEXUS</div>
+                <div class="status">STATUS: [CONNECTED]</div>
+            </header>
+
+            <div class="hud-main">
+                <aside class="hud-sidebar left">
+                    <div class="gauge" data-label="INTEGRITY">
+                        <span class="label">INT:</span>
+                        <span class="bar">[||||||||--]</span>
+                        <span class="value">80%</span>
+                    </div>
+                    <div class="gauge" data-label="VITALITY">
+                        <span class="label">VIT:</span>
+                        <span class="bar">[||||||----]</span>
+                        <span class="value">60%</span>
+                    </div>
+                    <div class="gauge" data-label="ENERGY">
+                        <span class="label">NRG:</span>
+                        <span class="bar">[||||||||||]</span>
+                        <span class="value">100%</span>
+                    </div>
+                </aside>
+
+                <div class="viewport-spacer" id="agent-viewport">
+                    <div id="agent-container">
+                        <canvas id="agent-canvas"></canvas>
+                    </div>
+                </div>
+
+                <aside class="hud-sidebar right">
+                    <div id="terminal-log">
+                        <div class="log-entry">> BOOT_SEQUENCE_INIT...</div>
+                        <div class="log-entry">> LOADING_AGENT_DNA...</div>
+                        <div class="log-entry">> UPLINK_STABLE</div>
+                        <div class="log-cursor">>_</div>
+                    </div>
+                </aside>
+            </div>
+
+            <footer class="hud-footer">
+                <button class="cmd-btn" id="btn-feed">> FEED</button>
+                <button class="cmd-btn" id="btn-clean">> CLEAN</button>
+                <button class="cmd-btn" id="btn-play">> GROOM</button>
+                <button class="cmd-btn" id="btn-nav">> NAV</button>
+            </footer>
+
+            <!-- Layer 3 Overlays (Full Screen) -->
+            <div id="nav-overlay" class="hidden">
+                <div class="nav-menu">
+                    <h2 class="label">> SELECT DESTINATION</h2>
+                    <div class="nav-list">
+                        <button class="nav-btn" data-dest="core">1. NEXUS_CORE</button>
+                        <button class="nav-btn" data-dest="vault">2. THE_VAULT [RESTRICTED]</button>
+                        <button class="nav-btn" data-dest="shelter">3. BIO_SHELTER [OFFLINE]</button>
+                        <button class="nav-btn cancel" id="btn-nav-cancel">X CANCEL</button>
+                    </div>
+                    <div class="scroll-hint">▼ MORE_DATA</div>
+                </div>
+            </div>
+
+            <div id="location-view" class="hidden">
+                <div class="location-content">
+                    <h2 id="location-title" class="label">LOCATION_NAME</h2>
+                    <div class="location-placeholder" id="location-image"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Layer 4: Overlay (Post-Processing) -->
+        <div class="layer l4-overlay">
+            <div class="scanlines"></div>
+            <div class="crt-curve"></div>
+            <div class="glitch-effects"></div>
+        </div>
+    </div>
+    <script src="src/main.js"></script>
+</body>
+</html>

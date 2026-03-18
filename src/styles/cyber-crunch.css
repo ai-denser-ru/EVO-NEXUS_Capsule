@@ -1,0 +1,119 @@
+/* cyber-crunch.css */
+.cyber-crunch {
+    --accent-color: #00ff41; /* Phosphor Green */
+    --bg-color: #020a02;
+    --dim-color: #003b00;
+}
+
+/* Base Phosphor Glow */
+.cyber-crunch .logo, 
+.cyber-crunch .status, 
+.cyber-crunch .label, 
+.cyber-crunch .value,
+.cyber-crunch .log-entry,
+.cyber-crunch .cmd-btn,
+.cyber-crunch .agent-placeholder {
+    color: var(--accent-color);
+    text-shadow: 0 0 8px rgba(0, 255, 65, 0.6);
+    text-transform: uppercase;
+    font-weight: bold;
+}
+
+/* CRT Scanlines */
+.scanlines {
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(
+        to bottom,
+        rgba(18, 16, 16, 0) 50%,
+        rgba(0, 0, 0, 0.25) 50%
+    );
+    background-size: 100% 4px;
+    z-index: 41;
+}
+
+/* CRT Curve / Fisheye */
+.crt-curve {
+    width: 100%;
+    height: 100%;
+    background: radial-gradient(circle at center, transparent 60%, rgba(0,0,0,0.5) 100%);
+    box-shadow: inset 0 0 100px rgba(0,0,0,0.5);
+    z-index: 42;
+}
+
+/* Critical Glitch Mode */
+.critical-glitch .crt-curve {
+    animation: glitch-shake 0.1s infinite;
+    background: radial-gradient(circle at center, transparent 50%, rgba(255,0,0,0.2) 100%);
+}
+
+.critical-glitch .scanlines {
+    background-size: 100% 2px;
+    animation: scanline-pulse 0.05s infinite;
+}
+
+@keyframes glitch-shake {
+    0% { transform: translate(0); }
+    20% { transform: translate(-2px, 2px); }
+    40% { transform: translate(-2px, -2px); }
+    60% { transform: translate(2px, 2px); }
+    80% { transform: translate(2px, -2px); }
+    100% { transform: translate(0); }
+}
+
+@keyframes scanline-pulse {
+    from { opacity: 0.8; }
+    to { opacity: 1; }
+}
+
+/* Grid L0 */
+.grid-overlay {
+    width: 100%;
+    height: 100%;
+    background-image: 
+        linear-gradient(rgba(0, 59, 0, 0.1) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0, 59, 0, 0.1) 1px, transparent 1px);
+    background-size: 40px 40px;
+    background-color: var(--bg-color);
+}
+
+/* Terminal Log */
+#terminal-log {
+    background: rgba(0, 20, 0, 0.8);
+    border: 1px solid var(--accent-color);
+    box-shadow: inset 0 0 15px rgba(0, 59, 0, 0.5);
+    flex: 1;
+    padding: 12px;
+    font-size: 0.7rem;
+    overflow-y: auto;
+    scrollbar-width: thin;
+    scrollbar-color: var(--accent-color) transparent;
+}
+
+#terminal-log::-webkit-scrollbar {
+    width: 4px;
+}
+
+#terminal-log::-webkit-scrollbar-thumb {
+    background: var(--accent-color);
+}
+
+.log-cursor {
+    animation: blink 1s step-end infinite;
+}
+
+@keyframes blink {
+    from, to { opacity: 1; }
+    50% { opacity: 0; }
+}
+
+/* Gauge styling */
+.gauge {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+.gauge .bar {
+    letter-spacing: 2px;
+}

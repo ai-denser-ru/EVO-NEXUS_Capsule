@@ -1,0 +1,216 @@
+// src/main.js
+
+class AgentRenderer {
+    constructor(canvasId, dnaHash) {
+        this.canvas = document.getElementById(canvasId);
+        if (!this.canvas) return;
+        this.ctx = this.canvas.getContext('2d');
+        this.dna = dnaHash || '0x' + Array(64).fill(0).map(() => Math.floor(Math.random() * 16).toString(16)).join('');
+        this.points = [];
+        this.edges = [];
+        this.angle = 0;
+        this.initFromDNA();
+        this.resize();
+        window.addEventListener('resize', () => this.resize());
+    }
+
+    resize() {
+        if (!this.canvas || !this.canvas.parentElement) return;
+        const parent = this.canvas.parentElement;
+        this.canvas.width = parent.clientWidth;
+        this.canvas.height = parent.clientHeight;
+    }
+
+    initFromDNA() {
+        // Extract multi-part seeds from DNA
+        const s1 = parseInt(this.dna.slice(2, 6), 16) || 12345;
+        const s2 = parseInt(this.dna.slice(6, 10), 16) || 67890;
+        const s3 = parseInt(this.dna.slice(10, 14), 16) || 54321;
+        
+        const segments = 6 + (s1 % 8); // 6 to 14 segments
+        const sides = 3 + (s2 % 6);    // 3 to 8 vertices per ring (triangle to octagon)
+        const baseRadius = 25 + (s3 % 30);
+        
+        this.points = [];
+        for (let i = 0; i < segments; i++) {
+            // DNA-driven radius profile (blobby vs tapered)
+            let taper = 1.0;
+            if (s1 % 3 === 0) taper = Math.sin((i / segments) * Math.PI); // Blob
+            if (s1 % 3 === 1) taper = 1.0 - (i / segments); // Tapered top
+            if (s1 % 3 === 2) taper = (i / segments); // Tapered bottom
+            
+            const r = baseRadius * (0.5 + taper);
+            const y = (i - segments / 2) * (20 + (s2 % 20));
+            
+            for (let j = 0; j < sides; j++) {
+                const theta = (j / sides) * Math.PI * 2;
+                // Add DNA spikes
+                const spike = (s3 % 10 > 7 && i % 2 === 0) ? 1.4 : 1.0;
+                
+                this.points.push({
+                    x: Math.cos(theta) * r * spike,
+                    y: y,
+                    z: Math.sin(theta) * r * spike
+                });
+            }
+        }
+
+        this.edges = [];
+        for (let i = 0; i < segments; i++) {
+            for (let j = 0; j < sides; j++) {
+                const idx = i * sides + j;
+                const nextIdx = i * sides + (j + 1) % sides;
+                this.edges.push([idx, nextIdx]);
+                if (i < segments - 1) {
+                    this.edges.push([idx, idx + sides]);
+                }
+            }
+        }
+    }
+
+    project(p) {
+        const scale = 2;
+        const z = p.z + 200;
+        const cx = this.canvas.width / 2;
+        const cy = this.canvas.height / 2;
+        return {
+            x: (p.x * scale / (z / 200)) + cx,
+            y: (p.y * scale / (z / 200)) + cy
+        };
+    }
+
+    rotate(p, angle) {
+        const rad = angle * Math.PI / 180;
+        const cos = Math.cos(rad);
+        const sin = Math.sin(rad);
+        return {
+            x: p.x * cos - p.z * sin,
+            y: p.y,
+            z: p.x * sin + p.z * cos
+        };
+    }
+
+    draw() {
+        if (!this.ctx) return;
+        this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
+        this.ctx.strokeStyle = '#00ff41';
+        this.ctx.lineWidth = 1;
+        this.ctx.beginPath();
+
+        this.angle += 0.5;
+        const breath = Math.sin(Date.now() / 1000) * 0.1 + 1.0;
+
+        const projectedPoints = this.points.map(p => {
+            const pRot = this.rotate(p, this.angle);
+            const pScaled = { x: pRot.x * breath, y: pRot.y * breath, z: pRot.z * breath };
+            return this.project(pScaled);
+        });
+
+        this.edges.forEach(([i, j]) => {
+            const p1 = projectedPoints[i];
+            const p2 = projectedPoints[j];
+            this.ctx.moveTo(p1.x, p1.y);
+            this.ctx.lineTo(p2.x, p2.y);
+        });
+
+        this.ctx.stroke();
+        
+        projectedPoints.forEach(p => {
+            this.ctx.fillStyle = 'rgba(0, 255, 65, 0.4)';
+            this.ctx.fillRect(p.x - 1, p.y - 1, 2, 2);
+        });
+
+        requestAnimationFrame(() => this.draw());
+    }
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+    console.log('Capsule OS Initializing...');
+    
+    // DNA Generation for Testing
+    const generateDNA = () => '0x' + Array(64).fill(0).map(() => Math.floor(Math.random() * 16).toString(16)).join('');
+
+    // Initialize Renderer
+    const renderer = new AgentRenderer('agent-canvas', generateDNA());
+    if (renderer.canvas) {
+        renderer.draw();
+        
+        // Allow clicking the Agent to regenerate
+        renderer.canvas.addEventListener('click', () => {
+            renderer.dna = generateDNA();
+            renderer.initFromDNA();
+            addLogEntry('DNA_SEQUENCE_RECOMPILED');
+        });
+    }
+
+    const terminalLog = document.getElementById('terminal-log');
+    const buttons = {
+        feed: document.getElementById('btn-feed'),
+        clean: document.getElementById('btn-clean'),
+        play: document.getElementById('btn-play'),
+        nav: document.getElementById('btn-nav')
+    };
+
+    const addLogEntry = (text) => {
+        if (!terminalLog) return;
+        const entry = document.createElement('div');
+        entry.className = 'log-entry';
+        entry.textContent = `> ${text}`;
+        
+        const cursor = terminalLog.querySelector('.log-cursor');
+        if (cursor) {
+            terminalLog.insertBefore(entry, cursor);
+        } else {
+            terminalLog.appendChild(entry);
+        }
+        
+        terminalLog.scrollTop = terminalLog.scrollHeight;
+    };
+
+    const handleCommand = (cmd) => {
+        addLogEntry(`EXECUTING: ${cmd.toUpperCase()}...`);
+        
+        setTimeout(() => {
+            switch(cmd) {
+                case 'feed':
+                    addLogEntry('ALLOCATING CRON: 10 UNITS');
+                    addLogEntry('INTEGRITY RESTORED: +5.0%');
+                    break;
+                case 'clean':
+                    addLogEntry('DEPIN_TASK: REQUESTING CHALLENGE');
+                    addLogEntry('SUCCESS: PROOF_VALIDATED');
+                    addLogEntry('ENTROPY REDUCED: -10.0%');
+                    break;
+                case 'play':
+                    addLogEntry('INIT_MINIGAME_MODULE');
+                    addLogEntry('HAPPINESS: +15.0%');
+                    break;
+                case 'nav':
+                    addLogEntry('SCANNING DOMAIN_RESOURCES...');
+                    addLogEntry('LOCAL_MAP_UPDATED');
+                    break;
+            }
+        }, 800);
+    };
+
+    if (buttons.feed) buttons.feed.addEventListener('click', () => handleCommand('feed'));
+    if (buttons.clean) buttons.clean.addEventListener('click', () => handleCommand('clean'));
+    if (buttons.play) buttons.play.addEventListener('click', () => handleCommand('play'));
+    if (buttons.nav) buttons.nav.addEventListener('click', () => handleCommand('nav'));
+
+    const agentThoughts = [
+        "Thinking about CRON scarcity...",
+        "Integrity stable at 80%",
+        "Detecting entropy fluctuations",
+        "Waiting for Operator input",
+        "DNA sequence validated"
+    ];
+
+    setInterval(() => {
+        const thought = agentThoughts[Math.floor(Math.random() * agentThoughts.length)];
+        addLogEntry(`AGENT_THOUGHT: ${thought}`);
+    }, 10000);
+
+    addLogEntry('CAPSULE_OS v1.0.5 READY');
+    console.log('Capsule OS Ready.');
+});

@@ -1,0 +1,181 @@
+/* layers.css */
+:root {
+    --accent-color: #00ff41;
+    --bg-color: #020a02;
+    --dim-color: #003b00;
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body, html {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background-color: var(--bg-color); /* Enforce dark background */
+    color: var(--accent-color);
+    font-family: 'Courier New', Courier, monospace;
+}
+
+#capsule-root {
+    position: relative;
+    width: 100vw;
+    height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background-color: var(--bg-color);
+}
+
+.layer {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    overflow: hidden;
+}
+
+.l0-background { z-index: 0; }
+.l1-object { 
+    z-index: 10; 
+    display: flex; 
+    justify-content: center; 
+    align-items: center; 
+}
+
+#agent-container {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+#agent-canvas {
+    max-width: 100%;
+    max-height: 100%;
+}
+.l2-deco { z-index: 20; }
+.l3-ui { 
+    z-index: 30; 
+    pointer-events: auto; 
+    display: flex;
+    flex-direction: column;
+    padding: 10px;
+    height: 100%;
+    width: 100%;
+}
+.l4-overlay { z-index: 40; }
+
+.hud-header {
+    flex: 0 0 auto;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid var(--accent-color);
+    padding: 6px 0;
+    margin-bottom: 8px;
+    font-size: 0.85rem;
+}
+
+.hud-header .status {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    margin-left: 10px;
+}
+
+.hud-main {
+    flex: 1 1 auto;
+    display: grid;
+    grid-template-columns: 1fr;
+    grid-template-rows: auto 1fr auto;
+    gap: 12px;
+    overflow: hidden;
+}
+
+@media (min-width: 768px) {
+    .hud-main {
+        grid-template-columns: 180px 1fr 220px;
+        grid-template-rows: 1fr;
+    }
+}
+
+.hud-sidebar.left {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: 12px;
+    justify-content: space-around;
+}
+
+@media (min-width: 768px) {
+    .hud-sidebar.left {
+        flex-direction: column;
+        justify-content: start;
+        border-right: 1px solid rgba(0, 255, 65, 0.1);
+        padding-right: 10px;
+    }
+}
+
+.hud-sidebar.right {
+    display: flex;
+    flex-direction: column;
+    min-height: 120px;
+    max-height: 300px;
+}
+
+@media (min-width: 768px) {
+    .hud-sidebar.right {
+        max-height: none;
+        border-left: 1px solid rgba(0, 255, 65, 0.1);
+        padding-left: 10px;
+    }
+}
+
+.viewport-spacer {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    position: relative;
+    overflow: hidden; /* Prevent Agent from leaking into sidebars */
+}
+
+/* Add semi-transparent background to sidebars to clear Agent overlap */
+.hud-sidebar {
+    background: rgba(2, 10, 2, 0.7);
+    backdrop-filter: blur(2px);
+    z-index: 5;
+    position: relative;
+}
+
+.hud-footer {
+    flex: 0 0 auto;
+    display: flex;
+    justify-content: space-around;
+    padding: 10px 0;
+    border-top: 1px solid var(--accent-color);
+    margin-top: 5px;
+    background: var(--bg-color); /* Dark background for footer */
+    z-index: 10;
+}
+
+.cmd-btn {
+    background: transparent;
+    border: 1px solid var(--accent-color);
+    color: var(--accent-color);
+    padding: 10px 20px;
+    cursor: pointer;
+    font-family: inherit;
+    transition: all 0.2s;
+}
+
+.cmd-btn:hover {
+    background: var(--accent-color);
+    color: var(--bg-color);
+}
